@@ -8,6 +8,9 @@
     <h2 class="mb-4">Вхід у систему</h2>
 
     <form method="POST" action="{{ url_for('users.login') }}">
+
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        
         <div class="mb-3">
             <label for="username" class="form-label">Логін</label>
             <input

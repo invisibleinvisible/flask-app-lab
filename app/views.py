@@ -3,6 +3,7 @@ import logging
 from pathlib import Path
 
 from flask import (
+    Blueprint,
     render_template,
     request,
     redirect,
@@ -11,16 +12,18 @@ from flask import (
     current_app
 )
 
-from . import app
 from .forms import ContactForm
 
 
-@app.route("/")
+main_bp = Blueprint("main", __name__)
+
+
+@main_bp.route("/")
 def home():
     return render_template("homepage.html")
 
 
-@app.route("/resume")
+@main_bp.route("/resume")
 def resume():
     return render_template(
         "resume.html",
@@ -29,13 +32,12 @@ def resume():
     )
 
 
-@app.route("/contact", methods=["GET", "POST"])
+@main_bp.route("/contact", methods=["GET", "POST"])
 def contacts():
     form = ContactForm()
 
     if form.validate_on_submit():
         try:
-            # Налаштування запису в лог-файл
             logger = logging.getLogger("contact_form")
 
             if not logger.handlers:
@@ -45,6 +47,7 @@ def contacts():
                     log_path,
                     encoding="utf-8"
                 )
+
                 handler.setFormatter(logging.Formatter(
                     "%(asctime)s - %(levelname)s - %(message)s"
                 ))
@@ -52,7 +55,6 @@ def contacts():
                 logger.addHandler(handler)
                 logger.setLevel(logging.INFO)
 
-            # Запис даних форми
             logger.info(
                 "Нове повідомлення: Ім'я: %s | Email: %s | "
                 "Телефон: %s | Тема: %s | Повідомлення: %s",
@@ -78,8 +80,7 @@ def contacts():
                 "danger"
             )
 
-        # Post/Redirect/Get
-        return redirect(url_for("contacts"))
+        return redirect(url_for("main.contacts"))
 
     elif request.method == "POST":
         flash(
@@ -95,7 +96,7 @@ def contacts():
     )
 
 
-@app.route("/hi/<string:name>")
+@main_bp.route("/hi/<string:name>")
 def greetings_page(name):
     name = name.upper()
     age = request.args.get("age", default=None, type=int)
@@ -103,11 +104,11 @@ def greetings_page(name):
     return f"{name} {age}"
 
 
-@app.route("/admin")
+@main_bp.route("/admin")
 def admin_page():
-    return redirect(url_for("admin_info"))
+    return redirect(url_for("main.admin_info"))
 
 
-@app.route("/admin/info")
+@main_bp.route("/admin/info")
 def admin_info():
     return "ADMINISTRATOR 45"

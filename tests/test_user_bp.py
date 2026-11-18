@@ -1,7 +1,8 @@
 
 import unittest
-from app import app  # Переконайтеся, що імпортували ваш Flask-додаток
+from app import create_app  # Переконайтеся, що імпортували ваш Flask-додаток
 
+app = create_app("testing")
 
 class FlaskAppTestCase(unittest.TestCase):
 

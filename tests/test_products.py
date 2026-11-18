@@ -3,9 +3,11 @@ import pytest
 from decimal import Decimal
 from tinydb import TinyDB
 
-from app import app
+from app import create_app
 from app.products import views
 
+
+app = create_app("testing")
 
 @pytest.fixture
 def test_db(tmp_path, monkeypatch):
