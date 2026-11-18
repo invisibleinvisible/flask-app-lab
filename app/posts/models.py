@@ -1,4 +1,3 @@
-
 from datetime import datetime, timezone
 
 from app import db
@@ -19,24 +18,40 @@ class Post(db.Model):
         nullable=False
     )
 
-    created_at = db.Column(
+    posted = db.Column(
         db.DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),
         nullable=False
     )
 
+    category = db.Column(
+        db.Enum(
+            "news",
+            "publication",
+            "tech",
+            "other",
+            name="post_category"
+        ),
+        nullable=False,
+        default="other"
+    )
 
     is_active = db.Column(
         db.Boolean,
         default=True,
         nullable=False
-)
+    )
 
     author = db.Column(
         db.String(20),
         default="Anonymous",
         nullable=False
-)
+    )
+
+    image = db.Column(
+        db.String(255),
+        nullable=True
+    )
 
     def __repr__(self):
-        return f"<Post {self.title}>"
+        return f"<Post(title={self.title})>"

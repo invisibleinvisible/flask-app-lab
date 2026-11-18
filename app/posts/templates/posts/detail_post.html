@@ -5,16 +5,42 @@
 
 {% block content %}
 
-<div class="container mt-4">
+<div class="container py-4" style="max-width: 900px;">
 
-    <div class="card">
-        <div class="card-body">
+    <div class="card shadow-sm">
 
-            <h2 class="card-title">{{ post.title }}</h2>
+        {% if post.image %}
+
+            <img
+                src="{{ url_for('posts.static', filename=post.image) }}"
+                class="card-img-top"
+                alt="{{ post.title }}"
+                style="max-height: 450px; object-fit: cover;"
+            >
+
+        {% endif %}
+
+        <div class="card-body p-4">
+
+            <h2 class="card-title mb-3">
+                {{ post.title }}
+            </h2>
+
+            <div class="mb-3">
+
+                <span class="badge bg-primary">
+                    {{ post.category }}
+                </span>
+
+                <span class="text-muted ms-2">
+                    Автор: {{ post.author }}
+                </span>
+
+            </div>
 
             <p class="text-muted">
                 Опубліковано:
-                {{ post.created_at.strftime('%d.%m.%Y %H:%M') }}
+                {{ post.posted.strftime('%d.%m.%Y %H:%M') }}
             </p>
 
             <hr>
@@ -25,7 +51,9 @@
 
             <a href="{{ url_for('posts.edit_post', post_id=post.id) }}"
                class="btn btn-warning">
+
                 Редагувати
+
             </a>
 
             <form method="POST"
@@ -33,20 +61,25 @@
                   class="d-inline"
                   onsubmit="return confirm('Ви дійсно хочете видалити цей пост?');">
 
-                <input type="hidden" name="csrf_token"
+                <input type="hidden"
+                       name="csrf_token"
                        value="{{ csrf_token() }}">
 
                 <button type="submit" class="btn btn-danger">
                     Видалити
                 </button>
+
             </form>
 
             <a href="{{ url_for('posts.posts_list') }}"
                class="btn btn-secondary">
+
                 Назад до списку
+
             </a>
 
         </div>
+
     </div>
 
 </div>

@@ -5,18 +5,17 @@
 
 {% block content %}
 
-<div class="container mt-4" style="max-width: 800px;">
+<div class="container py-4" style="max-width: 700px;">
 
     <h2 class="mb-4">{{ page_title }}</h2>
 
-    <form method="POST">
+    <form method="POST" enctype="multipart/form-data">
 
         {{ form.hidden_tag() }}
 
         <div class="mb-3">
             {{ form.title.label(class="form-label") }}
-
-            {{ form.title(class="form-control") }}
+            {{ form.title(class="form-control", placeholder="Заголовок поста") }}
 
             {% for error in form.title.errors %}
                 <div class="text-danger">{{ error }}</div>
@@ -25,18 +24,72 @@
 
         <div class="mb-3">
             {{ form.content.label(class="form-label") }}
-
-            {{ form.content(class="form-control", rows="8") }}
+            {{ form.content(class="form-control", rows="6") }}
 
             {% for error in form.content.errors %}
                 <div class="text-danger">{{ error }}</div>
             {% endfor %}
         </div>
 
-        {{ form.submit(class="btn btn-success") }}
+        <div class="mb-3">
+            {{ form.category.label(class="form-label") }}
+            {{ form.category(class="form-select") }}
+
+            {% for error in form.category.errors %}
+                <div class="text-danger">{{ error }}</div>
+            {% endfor %}
+        </div>
+
+        <div class="mb-3">
+            {{ form.author.label(class="form-label") }}
+            {{ form.author(class="form-control", placeholder="Ім'я автора") }}
+
+            {% for error in form.author.errors %}
+                <div class="text-danger">{{ error }}</div>
+            {% endfor %}
+        </div>
+
+        <div class="mb-3">
+
+            {% if post and post.image %}
+
+                <label class="form-label">
+                    Поточне зображення
+                </label>
+
+                <div class="mb-3">
+                    <img
+                        src="{{ url_for('posts.static', filename=post.image) }}"
+                        alt="{{ post.title }}"
+                        class="img-thumbnail"
+                        style="max-width: 200px; max-height: 200px; object-fit: cover;"
+                    >
+                </div>
+
+            {% endif %}
+
+            {{ form.image.label(class="form-label") }}
+            {{ form.image(class="form-control") }}
+
+            {% if post %}
+                <small class="text-muted">
+                    Якщо не вибирати нове зображення,
+                    попереднє залишиться.
+                </small>
+            {% endif %}
+
+            {% for error in form.image.errors %}
+                <div class="text-danger">{{ error }}</div>
+            {% endfor %}
+
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">
+            {{ "Зберегти зміни" if post else "Додати пост" }}
+        </button>
 
         <a href="{{ url_for('posts.posts_list') }}"
-           class="btn btn-secondary">
+           class="btn btn-secondary w-100 mt-2">
             Скасувати
         </a>
 
