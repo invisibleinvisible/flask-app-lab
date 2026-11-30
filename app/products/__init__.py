@@ -10,4 +10,5 @@ products_bp = Blueprint(
     static_url_path="/products/static"
 )
 
+from . import models
 from . import views

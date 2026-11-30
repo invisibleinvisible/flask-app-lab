@@ -4,3 +4,4 @@ config.py
 contact.log
 data/
 .env
+instance/data.sqlite
