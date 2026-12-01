@@ -45,6 +45,8 @@ def create_app(config_name=None):
         config.get(config_name, config["development"])
     )
 
+    app.config["SQLALCHEMY_ECHO"] = True
+
     db.init_app(app)
     migrate.init_app(app, db)
     csrf.init_app(app)

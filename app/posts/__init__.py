@@ -10,5 +10,5 @@ posts_bp = Blueprint(
     static_url_path="/posts/static"
 )
 
-from . import views
 from . import models
+from . import views

@@ -1,6 +1,10 @@
 from datetime import datetime, timezone
 
+from sqlalchemy import ForeignKey
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from app import db
+from .tags import post_tags
 
 
 class Post(db.Model):
@@ -42,15 +46,24 @@ class Post(db.Model):
         nullable=False
     )
 
-    author = db.Column(
-        db.String(20),
-        default="Anonymous",
-        nullable=False
-    )
-
     image = db.Column(
         db.String(255),
         nullable=True
+    )
+
+    user_id: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id"),
+        nullable=True
+    )
+
+    user: Mapped["User | None"] = relationship(
+        back_populates="posts"
+    )
+
+    tags = db.relationship(
+    "Tag",
+    secondary=post_tags,
+    back_populates="posts"
     )
 
     def __repr__(self):

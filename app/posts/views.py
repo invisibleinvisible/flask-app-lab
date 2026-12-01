@@ -12,8 +12,11 @@ from flask import (
 from werkzeug.utils import secure_filename
 
 from app import db
+from sqlalchemy import select
+from app.users.models import User
 from . import posts_bp
 from .models import Post
+from .tags import Tag
 from .forms import PostForm
 
 
@@ -73,13 +76,35 @@ def add_post():
 
     form = PostForm()
 
+    tags = db.session.scalars(
+        select(Tag).order_by(Tag.name)
+    ).all()
+
+    form.tags.choices = [
+        (tag.id, tag.name)
+        for tag in tags
+    ]
+
+    users = db.session.scalars(
+        select(User).order_by(User.username)
+    ).all()
+
+    form.author.choices = [
+        (user.id, user.username)
+        for user in users
+    ]
+
     if form.validate_on_submit():
 
         post = Post(
             title=form.title.data,
             content=form.content.data,
             category=form.category.data,
-            author=form.author.data
+            user_id=form.author.data,
+            tags=[
+                tag for tag in tags
+                if tag.id in form.tags.data
+            ]
         )
 
         if form.image.data:
@@ -114,12 +139,43 @@ def edit_post(post_id):
 
     form = PostForm(obj=post)
 
+    users = db.session.scalars(
+        select(User).order_by(User.username)
+    ).all()
+
+    form.author.choices = [
+        (user.id, user.username)
+        for user in users
+    ]
+
+    tags = db.session.scalars(
+        select(Tag).order_by(Tag.name)
+    ).all()
+
+    form.tags.choices = [
+        (tag.id, tag.name)
+        for tag in tags
+    ]
+
+    if not form.is_submitted():
+        form.tags.data = [
+            tag.id for tag in post.tags
+        ]
+
+    if not form.is_submitted():
+        form.author.data = post.user_id
+
     if form.validate_on_submit():
 
         post.title = form.title.data
         post.content = form.content.data
         post.category = form.category.data
-        post.author = form.author.data
+        post.user_id = form.author.data
+
+        post.tags = [
+            db.session.get(Tag, tag_id)
+            for tag_id in form.tags.data
+        ]
 
         if form.image.data:
             post.image = save_post_image(
@@ -143,7 +199,6 @@ def edit_post(post_id):
         page_title="Редагувати пост",
         post=post
     )
-
 
 # Видалення поста
 @posts_bp.route("/delete/<int:post_id>", methods=["POST"])

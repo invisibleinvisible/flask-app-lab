@@ -4,6 +4,7 @@ from wtforms import (
     StringField,
     TextAreaField,
     SelectField,
+    SelectMultipleField,
     SubmitField,
     FileField
 )
@@ -43,12 +44,17 @@ class PostForm(FlaskForm):
         ]
     )
 
-    author = StringField(
-        "Ім'я автора",
+    author = SelectField(
+        "Автор",
+        coerce=int,
         validators=[
-            DataRequired(),
-            Length(max=20)
+            DataRequired()
         ]
+    )
+
+    tags = SelectMultipleField(
+        "Теги",
+        coerce=int
     )
 
     image = FileField(
