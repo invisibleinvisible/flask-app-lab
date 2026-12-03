@@ -5,16 +5,21 @@ from flask import (
     redirect,
     url_for,
     flash,
-    session,
     current_app,
     make_response,
 )
+from flask_login import (
+    login_user,
+    logout_user,
+    current_user,
+    login_required,
+)
+from sqlalchemy import select
+
+from app import db
+from app.users.models import User
+from app.users.forms import RegistrationForm, LoginForm
 from . import user_bp
-
-
-# Демонстраційні облікові дані без бази даних
-DEMO_USERNAME = "admin"
-DEMO_PASSWORD = "secret"
 
 
 @user_bp.route("/hi/<string:name>")
@@ -42,28 +47,70 @@ def admin():
 
 @user_bp.route("/login", methods=["GET", "POST"])
 def login():
-    if request.method == "POST":
-        username = request.form.get("username", "").strip()
-        password = request.form.get("password", "")
+    if current_user.is_authenticated:
+        return redirect(url_for("users.profile"))
 
-        if username == DEMO_USERNAME and password == DEMO_PASSWORD:
-            session["username"] = username
+    form = LoginForm()
+
+    if form.validate_on_submit():
+        user = db.session.scalar(
+            select(User).where(User.email == form.email.data)
+        )
+
+        if user and user.check_password(form.password.data):
+            login_user(user)
             flash("Ви успішно увійшли в систему!", "success")
             return redirect(url_for("users.profile"))
 
-        flash("Неправильний логін або пароль.", "danger")
+        flash("Неправильна електронна пошта або пароль.", "danger")
+
+    return render_template("users/login.html", form=form)
+
+
+@user_bp.route("/register", methods=["GET", "POST"])
+def register():
+    if current_user.is_authenticated:
+        return redirect(url_for("users.profile"))
+
+    form = RegistrationForm()
+
+    if form.validate_on_submit():
+        user = User(
+            username=form.username.data,
+            email=form.email.data
+        )
+        user.set_password(form.password.data)
+
+        db.session.add(user)
+        db.session.commit()
+
+        flash("Реєстрація успішна! Тепер увійдіть у систему.", "success")
         return redirect(url_for("users.login"))
 
-    return render_template("users/login.html")
+    return render_template("users/register.html", form=form)
 
+
+@user_bp.route("/account")
+@login_required
+def account():
+    return profile()
+
+
+@user_bp.route("/all")
+@login_required
+def all_users():
+    users = db.session.scalars(select(User)).all()
+
+    return render_template(
+        "users/all_users.html",
+        users=users,
+        users_count=len(users)
+    )
 
 @user_bp.route("/profile", methods=["GET", "POST"])
+@login_required
 def profile():
-    username = session.get("username")
-
-    if not username:
-        flash("Спочатку увійдіть у систему.", "warning")
-        return redirect(url_for("users.login"))
+    username = current_user.username
 
     if request.method == "POST":
         action = request.form.get("action")
@@ -150,15 +197,16 @@ def profile():
 
 
 @user_bp.route("/logout")
+@login_required
 def logout():
-    session.pop("username", None)
+    logout_user()
     flash("Ви вийшли із системи.", "info")
     return redirect(url_for("users.login"))
 
 
 @user_bp.route("/set-theme/<theme_name>")
 def set_theme(theme_name):
-    if "username" not in session:
+    if not current_user.is_authenticated:
         flash("Спочатку увійдіть у систему.", "warning")
         return redirect(url_for("users.login"))
 

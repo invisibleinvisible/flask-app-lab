@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Усі користувачі{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Усі користувачі</h2>
+
+    <p>Кількість користувачів: <strong>{{ users_count }}</strong></p>
+
+    {% if users %}
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Ім'я користувача</th>
+                    <th>Електронна пошта</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                    <tr>
+                        <td>{{ user.id }}</td>
+                        <td>{{ user.username }}</td>
+                        <td>{{ user.email }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>Поки що немає зареєстрованих користувачів.</p>
+    {% endif %}
+</div>
+{% endblock %}

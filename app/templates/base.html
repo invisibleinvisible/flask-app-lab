@@ -19,16 +19,22 @@
     <header>
         <h1>Моє портфоліо</h1>
 
-        <nav>
-            <a href="{{ url_for('main.home') }}">Головна</a>
-            <a href="{{ url_for('main.resume') }}">Резюме</a>
-            <a href="{{ url_for('main.contacts') }}">Контакти</a>
-            <a href="{{ url_for('products.products_list') }}">Товари</a>
-            <a href="{{ url_for('users.admin') }}">Користувачі</a>
-            <a href="{{ url_for('users.login') }}">Вхід</a>
-            <a href="{{ url_for('users.profile') }}">Профіль</a>
-            <a href="{{ url_for('posts.posts_list') }}">Пости</a>
-        </nav>
+      <nav>
+    <a href="{{ url_for('main.home') }}">Головна</a>
+    <a href="{{ url_for('main.resume') }}">Резюме</a>
+    <a href="{{ url_for('main.contacts') }}">Контакти</a>
+    <a href="{{ url_for('products.products_list') }}">Товари</a>
+    <a href="{{ url_for('posts.posts_list') }}">Пости</a>
+
+    {% if current_user.is_authenticated %}
+        <a href="{{ url_for('users.profile') }}">Профіль</a>
+        <a href="{{ url_for('users.all_users') }}">Усі користувачі</a>
+        <a href="{{ url_for('users.logout') }}">Вийти</a>
+    {% else %}
+        <a href="{{ url_for('users.login') }}">Вхід</a>
+        <a href="{{ url_for('users.register') }}">Реєстрація</a>
+    {% endif %}
+</nav>
     </header>
 
     <main class="container mt-4">

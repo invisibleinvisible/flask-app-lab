@@ -7,7 +7,13 @@
 <div class="container mt-4 {% if theme == 'dark' %}bg-dark text-white{% else %}bg-light text-dark{% endif %} p-4 rounded">
 
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>Ласкаво просимо, {{ username }}!</h2>
+        <div>
+    <h2>Ласкаво просимо, {{ current_user.username }}!</h2>
+    <p class="mb-0">
+        Електронна пошта:
+        <strong>{{ current_user.email }}</strong>
+    </p>
+</div>
         <a href="{{ url_for('users.logout') }}" class="btn btn-danger">
             Вийти
         </a>
